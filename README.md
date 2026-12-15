@@ -5,7 +5,7 @@ Vercel functions for the Ai4Moksha ebook checkout.
 - `api/create-order.js` creates a Razorpay order. The site sends only the book id (for example `upi-3`); the price comes from `api/_catalog.js`.
 - `api/order-status.js` lets the site ask again, when the buyer comes back from their UPI app, whether the order is paid; if so it returns the link.
 - `api/razorpay-webhook.js` is called by Razorpay after every payment, so the link is emailed even if the buyer never comes back to the site.
-- `api/visits.js` counts site visits (total and today) for the counter in the site footer.
+- `api/visits.js` counts site visits (total and today) for the counter in the site footer, and where visitors came from. To see the sources, open https://ai4moksha-backend.vercel.app/api/visits?sources=1
 - `api/verify-payment.js` checks Razorpay's payment signature and, only if it is valid, returns that book's download link and emails it to the buyer.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)

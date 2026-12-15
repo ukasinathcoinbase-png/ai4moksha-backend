@@ -1,7 +1,8 @@
 // Visit counter for the Ai4Moksha site.
 //
-// POST /api/visits  -> counts one visit and returns the totals
+// POST /api/visits  -> counts one visit (body: { source: "youtube" }) and returns the totals
 // GET  /api/visits  -> returns the totals without counting
+// GET  /api/visits?sources=1 -> also lists where visitors came from (YouTube, Google, WhatsApp…)
 //
 // The count is kept in a free Upstash Redis database. In Vercel, add it from
 // Storage → Create Database → Upstash (Redis), and connect it to this project.
@@ -46,10 +47,13 @@ module.exports = async (req, res) => {
   try {
     let total, today;
     if (req.method === "POST") {
+      const raw = String((req.body && req.body.source) || "direct").toLowerCase();
+      const source = raw.replace(/[^a-z0-9._-]/g, "").slice(0, 40) || "other";
       [total, today] = await redis([
         ["INCR", "visits:total"],
         ["INCR", dayKey],
         ["EXPIRE", dayKey, String(400 * 86400)],
+        ["HINCRBY", "visits:sources", source, "1"],
       ]);
     } else {
       [total, today] = await redis([
@@ -57,10 +61,14 @@ module.exports = async (req, res) => {
         ["GET", dayKey],
       ]);
     }
-    return res.status(200).json({
-      total: Number(total) || 0,
-      today: Number(today) || 0,
-    });
+    const out = { total: Number(total) || 0, today: Number(today) || 0 };
+    if (req.method === "GET" && req.query && req.query.sources) {
+      const [flat] = await redis([["HGETALL", "visits:sources"]]);
+      const sources = {};
+      for (let i = 0; flat && i < flat.length; i += 2) sources[flat[i]] = Number(flat[i + 1]);
+      out.sources = Object.fromEntries(Object.entries(sources).sort((x, y) => y[1] - x[1]));
+    }
+    return res.status(200).json(out);
   } catch (err) {
     console.error("Visit counter failed:", err);
     return res.status(200).json({ total: null, today: null });
