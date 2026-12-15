@@ -20,7 +20,8 @@ const BOOKS = {
   "upi-15": { name: "Hanuman Chalisa",             amount: 3900 },
   "upi-16": { name: "Sri Lalita Sahasranamam",     amount: 9900 },
   "upi-17": { name: "Bhagavad Gita Chapter 11",    amount: 3900 },
-  "upi-18": { name: "Sri Rama Pattabhishekam",     amount: 3900 }
+  "upi-18": { name: "Sri Rama Pattabhishekam",     amount: 3900 },
+  "upi-19": { name: "Katha Upanishad",            amount: 9900 }
 };
 
 function downloadLink(bookId) {
